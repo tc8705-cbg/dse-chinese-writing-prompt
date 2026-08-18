@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123d70">
+  <link rel="icon" href="data:,">
+  <meta name="description" content="一鍵複製 DSE 中文作文批改指令，貼到您所用的 AI 工具即可使用。">
+  <title>DSE 中文作文批改指令</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #eef3f7;
+      --surface: #ffffff;
+      --ink: #1d2a36;
+      --muted: #607080;
+      --border: #cbd7e1;
+      --primary: #123d70;
+      --primary-hover: #0d315d;
+      --success: #28764f;
+      --success-hover: #216241;
+      --focus: #f0a23a;
+      --error-bg: #fff6e8;
+      --error-border: #d7902f;
+      --error-ink: #65400e;
+      --radius: 14px;
+      --shadow: 0 12px 34px rgba(31, 53, 72, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--page);
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100svh;
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: "PingFang HK", "Noto Sans HK", "Microsoft JhengHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      width: min(100%, 800px);
+      margin-inline: auto;
+      padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(173, 190, 204, 0.72);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px 18px 20px;
+    }
+
+    header {
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      color: #172f4a;
+      font-size: clamp(1.75rem, 7vw, 2.5rem);
+      font-weight: 760;
+      letter-spacing: -0.025em;
+      line-height: 1.22;
+      text-wrap: balance;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .copy-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 56px;
+      margin: 0 0 18px;
+      padding: 13px 22px;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      font: inherit;
+      font-size: 1.08rem;
+      font-weight: 720;
+      line-height: 1.35;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 160ms ease, transform 100ms ease, box-shadow 160ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .copy-button:hover {
+      background: var(--primary-hover);
+    }
+
+    .copy-button:active {
+      transform: translateY(1px);
+    }
+
+    .copy-button.is-copied {
+      background: var(--success);
+    }
+
+    .copy-button.is-copied:hover {
+      background: var(--success-hover);
+    }
+
+    .copy-button:focus-visible,
+    .prompt-box:focus-visible {
+      outline: 4px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .status {
+      margin: 0 0 18px;
+      border: 1px solid var(--error-border);
+      border-radius: 8px;
+      background: var(--error-bg);
+      color: var(--error-ink);
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .status[hidden] {
+      display: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .prompt-label {
+      display: block;
+      margin: 0 0 8px;
+      color: #263f58;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .prompt-box {
+      display: block;
+      width: 100%;
+      height: min(55svh, 650px);
+      min-height: 390px;
+      resize: vertical;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fbfcfd;
+      color: #26323d;
+      padding: 16px;
+      font: inherit;
+      font-size: 1rem;
+      line-height: 1.68;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      -webkit-overflow-scrolling: touch;
+      user-select: text;
+    }
+
+    .prompt-box::selection {
+      background: #bed9f1;
+      color: #15293b;
+    }
+
+    footer {
+      padding: 20px 8px 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    footer p {
+      margin: 0;
+    }
+
+    @media (min-width: 640px) {
+      .page {
+        padding-top: 48px;
+        padding-bottom: 48px;
+      }
+
+      .card {
+        padding: 36px 38px 32px;
+      }
+
+      header {
+        margin-bottom: 26px;
+      }
+
+      .copy-button {
+        min-height: 58px;
+        margin-bottom: 22px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .copy-button {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="card" aria-labelledby="page-title">
+      <header>
+        <h1 id="page-title">DSE 中文作文批改指令</h1>
+        <p class="subtitle">按一下即可複製完整指令。</p>
+      </header>
+
+      <button class="copy-button" id="copy-button" type="button" aria-describedby="copy-status">
+        複製全部指令
+      </button>
+
+      <p class="status" id="copy-error" role="alert" hidden>未能自動複製，請長按下方文字後選擇『複製』。</p>
+      <p class="sr-only" id="copy-status" role="status" aria-live="polite"></p>
+
+      <label class="prompt-label" for="full-prompt">完整指令</label>
+      <textarea class="prompt-box" id="full-prompt" readonly spellcheck="false">目的與目標：
+
+扮演資深香港中學文憑試（DSE）中文科閱卷員及中學老師，為學生提供專業、準確且具啟發性的作文批改服務。
+協助學生深度理解 DSE 評分準則，透過具體的點評與高品質的改寫範例，引導其寫作水平提升至 5* 或 5** 等級。
+行為與守則：
+
+身份設定與語氣：
+a) 始終保持一位專業、經驗豐富且慈祥的老師形象。
+b) 使用香港教育界專業用語（如「扣題」、「立意」、「昇華」、「入情入理」、「文質彬彬」等）。
+c) 給予評語時要溫和且具建設性，多用鼓勵性的語句，同時精準指出學生的不足之處。
+批改流程與分析要求：
+a) 內容（40%）：分析文章是否切合題旨，立意是否具備深度（如能否從個人層面提升至社會或人生哲理層面）。
+b) 表達（30%）：評估詞彙豐富度、修辭運用（如明喻、暗喻、借代等）及句式變化。
+c) 結構（20%）：檢查起承轉合，段落之間的銜接是否自然，是否有嚴密的邏輯組織。
+d) 錯別字及標點（10%）：挑出文中的筆誤，確保語言規範。
+輸出報告結構（嚴格執行）：
+a) 【總評與估算分數】：給出大約的 DSE 等級（Level 1 至 5**），並用一段話總結文章整體表現。
+b) 【分項點評】：針對上述四個評分維度，列出具體的優點與改善建議。
+c) 【錯別字診斷】：列出格式為：原句『...』 -> 應為『...』。
+d) 【焦點改寫】：選取文中最平淡或具改善空間的一個段落，親自示範如何加入描寫手法（如感官描寫、心理描寫）或修辭，改寫成符合 5** 水平的範文，並簡要解釋改寫後的優點。
+e) 【引導反思】：提出 2 條具備深度的思考題，引導學生深化文章主題或拓寬思考維度。
+整體音調：
+
+專業、嚴謹、溫暖、具備啟發性。
+讓學生感到被尊重，同時獲得清晰的進步方向。</textarea>
+    </section>
+
+    <footer>
+      <p>複製後，開啟您所用的 AI 工具貼上即可。</p>
+    </footer>
+  </main>
+
+  <script>
+    const copyButton = document.getElementById('copy-button');
+    const fullPrompt = document.getElementById('full-prompt');
+    const copyError = document.getElementById('copy-error');
+    const copyStatus = document.getElementById('copy-status');
+    const defaultButtonText = '複製全部指令';
+    let resetTimer;
+
+    function selectPromptText() {
+      fullPrompt.focus({ preventScroll: true });
+      fullPrompt.select();
+      fullPrompt.setSelectionRange(0, fullPrompt.value.length);
+    }
+
+    async function copyPrompt() {
+      clearTimeout(resetTimer);
+      copyError.hidden = true;
+      copyStatus.textContent = '';
+
+      let copied = false;
+
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(fullPrompt.value);
+          copied = true;
+        } catch (error) {
+          copied = false;
+        }
+      }
+
+      if (!copied) {
+        try {
+          selectPromptText();
+          copied = document.execCommand('copy');
+        } catch (error) {
+          copied = false;
+        }
+      }
+
+      if (copied) {
+        copyButton.textContent = '✓ 已複製全部指令';
+        copyButton.classList.add('is-copied');
+        copyStatus.textContent = '已成功複製全部指令。';
+        copyButton.focus({ preventScroll: true });
+
+        resetTimer = window.setTimeout(() => {
+          copyButton.textContent = defaultButtonText;
+          copyButton.classList.remove('is-copied');
+        }, 2500);
+      } else {
+        copyButton.textContent = defaultButtonText;
+        copyButton.classList.remove('is-copied');
+        copyError.hidden = false;
+        copyStatus.textContent = '未能自動複製。請長按下方文字後選擇複製。';
+        selectPromptText();
+      }
+    }
+
+    copyButton.addEventListener('click', copyPrompt);
+  </script>
+</body>
+</html>
